@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phong's RPG Portfolio</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Orbitron:wght@400;500;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: #060e06;
+            overflow: hidden
+        }
+
+        /* ── SCREENS (display toggled by JS) ── */
+        .screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100
+        }
+
+        #s-loading {
+            background: #060e06;
+            flex-direction: column;
+            gap: 14px;
+            display: none
+        }
+
+        #s-menu {
+            background: transparent;
+            display: flex
+        }
+
+        #s-htp {
+            background: rgba(4, 10, 4, .97);
+            display: none;
+            align-items: flex-start;
+            overflow-y: auto;
+            padding: 20px
+        }
+
+        #s-game {
+            display: block;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1
+        }
+
+        /* ── LOADING ── */
+        .l-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: clamp(18px, 4vw, 36px);
+            color: #7ec67e;
+            animation: flicker 2.5s infinite;
+            text-align: center;
+            letter-spacing: .08em
+        }
+
+        .l-sub {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 400;
+            font-size: clamp(11px, 1.6vw, 14px);
+            color: #3a5a3a;
+            text-align: center;
+            letter-spacing: .12em
+        }
+
+        .l-barw {
+            width: min(320px, 70vw);
+            height: 10px;
+            border: 1px solid #2a4a2a;
+            background: #050d05;
+            border-radius: 2px
+        }
+
+        .l-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3a8a3a, #7ec67e);
+            transition: width .09s linear;
+            border-radius: 2px
+        }
+
+        .l-tip {
+            font-family: 'Exo 2', sans-serif;
+            font-size: clamp(10px, 1.4vw, 13px);
+            color: #3a5a3a;
+            animation: blink .9s step-end infinite;
+            text-align: center
+        }
+
+        /* ── MENU ── */
+        #menu-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%
+        }
+
+        .m-inner {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(7px, 1.8vh, 16px);
+            animation: fadeUp .55s ease both
+        }
+
+        .m-pre {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 500;
+            font-size: clamp(9px, 1.4vw, 12px);
+            color: #3a5a3a;
+            letter-spacing: .3em;
+            animation: blink 2s step-end infinite;
+            text-transform: uppercase
+        }
+
+        .m-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: clamp(22px, 5.5vw, 52px);
+            color: #7ec67e;
+            text-align: center;
+            line-height: 1.25;
+            text-shadow: 0 0 28px rgba(126, 198, 126, .5), 0 2px 0 rgba(0, 0, 0, .5);
+            animation: flicker 3s infinite;
+            letter-spacing: .04em
+        }
+
+        .m-sub {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 500;
+            font-size: clamp(9px, 1.2vw, 12px);
+            color: #3a6a3a;
+            letter-spacing: .18em;
+            text-transform: uppercase
+        }
+
+        .m-div {
+            width: min(240px, 55vw);
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #2a4a2a, transparent)
+        }
+
+        .m-btns {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%
+        }
+
+        .m-btn {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: clamp(13px, 1.8vw, 17px);
+            color: #c8d8c8;
+            background: rgba(6, 16, 6, .88);
+            border: 1px solid #2a4a2a;
+            border-radius: 6px;
+            padding: clamp(10px, 1.8vh, 14px) clamp(24px, 4.5vw, 52px);
+            cursor: pointer;
+            width: min(268px, 68vw);
+            transition: all .18s;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        .m-btn:hover {
+            color: #7ec67e;
+            border-color: #7ec67e;
+            background: rgba(10, 22, 10, .96);
+            box-shadow: 0 0 18px rgba(126, 198, 126, .25), inset 0 0 8px rgba(126, 198, 126, .06);
+            transform: translateY(-2px)
+        }
+
+        .m-btn:active {
+            transform: translateY(1px)
+        }
+
+        .m-btn.primary {
+            border-color: #3a7a3a;
+            color: #a8e8a8;
+            border-width: 1.5px
+        }
+
+        .m-ver {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 300;
+            font-size: clamp(9px, .9vw, 11px);
+            color: #1a3a1a;
+            margin-top: 2px;
+            letter-spacing: .1em
+        }
+
+        /* ── HOW TO PLAY ── */
+        .htp-box {
+            max-width: min(720px, 96vw);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px
+        }
+
+        .htp-h {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: clamp(13px, 2.2vw, 19px);
+            color: #7ec67e;
+            text-align: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #1a3a1a;
+            letter-spacing: .06em
+        }
+
+        .htp-sec {
+            display: flex;
+            flex-direction: column;
+            gap: 7px
+        }
+
+        .htp-sh {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 600;
+            font-size: clamp(10px, 1.3vw, 13px);
+            color: #4a9a6a;
+            letter-spacing: .22em;
+            text-transform: uppercase
+        }
+
+        .htp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(200px, 42vw), 1fr));
+            gap: 7px
+        }
+
+        .htp-card {
+            background: rgba(6, 16, 6, .75);
+            border: 1px solid #1a3a1a;
+            border-radius: 6px;
+            padding: 10px 13px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px
+        }
+
+        .htp-ico {
+            font-size: clamp(16px, 2.6vw, 20px);
+            flex-shrink: 0;
+            line-height: 1
+        }
+
+        .htp-ct {
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+
+        .htp-key {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: clamp(11px, 1.3vw, 13px);
+            color: #ffe87e;
+            letter-spacing: .1em;
+            text-transform: uppercase
+        }
+
+        .htp-desc {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 400;
+            font-size: clamp(11px, 1.4vw, 13px);
+            color: #c8d8b8;
+            line-height: 1.5
+        }
+
+        .htp-er {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            background: rgba(6, 16, 6, .75);
+            border: 1px solid #1a3a1a;
+            border-radius: 4px;
+            padding: 8px 13px
+        }
+
+        .htp-edot {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            flex-shrink: 0
+        }
+
+        .htp-en {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: clamp(9px, 1.1vw, 11px);
+            color: #e8d8b8;
+            min-width: 76px
+        }
+
+        .htp-es {
+            font-family: 'Exo 2', sans-serif;
+            font-size: clamp(11px, 1.4vw, 13px);
+            color: #c8d8b8;
+            flex: 1
+        }
+
+        .htp-pts {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: clamp(11px, 1.2vw, 13px);
+            color: #ffe87e;
+            letter-spacing: .06em
+        }
+
+        .htp-ur {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(6, 16, 6, .65);
+            border: 1px solid #1a3a1a;
+            border-radius: 4px;
+            padding: 7px 13px
+        }
+
+        .htp-un {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 600;
+            font-size: clamp(11px, 1.3vw, 13px);
+            color: #a8e8a8;
+            letter-spacing: .06em
+        }
+
+        .htp-uc {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: clamp(11px, 1.3vw, 13px);
+            letter-spacing: .06em
+        }
+
+        .htp-tip {
+            font-family: 'Exo 2', sans-serif;
+            font-style: italic;
+            font-size: clamp(11px, 1.4vw, 13px);
+            color: #3a6a3a;
+            text-align: center
+        }
+
+        .htp-back {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: clamp(11px, 1.2vw, 14px);
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #3a6a3a;
+            background: none;
+            border: 1px solid #2a4a2a;
+            border-radius: 4px;
+            padding: 10px 26px;
+            cursor: pointer;
+            align-self: center;
+            transition: all .15s
+        }
+
+        .htp-back:hover {
+            color: #7ec67e;
+            border-color: #7ec67e
+        }
+
+        /* ── GAME CANVAS ── */
+        #cv {
+            display: block;
+            width: 100%;
+            image-rendering: pixelated;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1
+        }
+
+        /* ── DIALOG BAR ── */
+        #dialog {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #050d05;
+            border-top: 2px solid #1e3a1e;
+            display: flex;
+            align-items: stretch;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .4s cubic-bezier(.4, 0, .2, 1);
+            z-index: 50
+        }
+
+        #dialog.open {
+            max-height: 185px
+        }
+
+        #d-port {
+            flex-shrink: 0;
+            width: 115px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 10px 8px;
+            background: rgba(0, 0, 0, .45);
+            border-right: 1px solid #1e3a1e;
+            gap: 5px
+        }
+
+        #d-port canvas {
+            image-rendering: pixelated;
+            display: block
+        }
+
+        #d-pname {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 600;
+            font-size: 12px;
+            color: #7ec67e;
+            text-align: center;
+            line-height: 1.6;
+            letter-spacing: .06em
+        }
+
+        #d-pname span {
+            color: #3a5a3a;
+            font-weight: 400;
+            font-size: 11px
+        }
+
+        #d-content {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 18px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        #d-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px
+        }
+
+        #d-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: clamp(10px, 1.6vw, 14px);
+            color: #a8e8a8;
+            line-height: 1.4;
+            letter-spacing: .03em
+        }
+
+        #d-close {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: .1em;
+            color: #3a5a3a;
+            background: none;
+            border: 1px solid #1e3a1e;
+            border-radius: 4px;
+            padding: 4px 10px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all .15s;
+            pointer-events: all
+        }
+
+        #d-close:hover {
+            color: #7ec67e;
+            border-color: #7ec67e
+        }
+
+        #d-body {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 400;
+            font-size: clamp(13px, 1.8vw, 16px);
+            color: #c8d8b8;
+            line-height: 1.65;
+            white-space: pre-line;
+            flex: 1
+        }
+
+        #d-body::after {
+            content: '▌';
+            color: #7ec67e;
+            animation: blink .7s step-end infinite
+        }
+
+        #d-body.done::after {
+            display: none
+        }
+
+        #d-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px
+        }
+
+        .dtag {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 11px;
+            padding: 2px 9px;
+            border: 1px solid;
+            border-radius: 3px;
+            letter-spacing: .06em
+        }
+
+        #hint-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 500;
+            font-size: clamp(11px, 1.4vw, 14px);
+            letter-spacing: .08em;
+            color: #e8f0e8;
+            background: rgba(0, 0, 0, .86);
+            border: 1px solid #7ec67e;
+            border-radius: 4px 4px 0 0;
+            padding: 8px 20px;
+            opacity: 0;
+            transition: opacity .25s;
+            z-index: 40;
+            pointer-events: none;
+            white-space: nowrap
+        }
+
+        #hint-bar.show {
+            opacity: 1
+        }
+
+        #toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 500;
+            font-size: clamp(12px, 1.6vw, 15px);
+            background: rgba(8, 4, 4, .94);
+            border: 2px solid #5a1a1a;
+            border-radius: 6px;
+            padding: 16px 24px;
+            text-align: center;
+            line-height: 1.8;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+            z-index: 200
+        }
+
+        #toast.show {
+            opacity: 1
+        }
+
+        @keyframes flicker {
+
+            0%,
+            93%,
+            100% {
+                opacity: 1
+            }
+
+            94% {
+                opacity: .65
+            }
+
+            96% {
+                opacity: 1
+            }
+
+            98% {
+                opacity: .7
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOADING -->
+    <div id="s-loading" class="screen" style="flex-direction:column;gap:14px">
+        <div class="l-title">PHONG'S WORLD</div>
+        <div class="l-sub">RPG Portfolio — Loading...</div>
+        <div class="l-barw">
+            <div class="l-bar" id="l-bar"></div>
+        </div>
+        <div class="l-tip" id="l-tip">Đang tải...</div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="s-menu" class="screen">
+        <canvas id="menu-bg"></canvas>
+        <div class="m-inner">
+            <div class="m-pre">⚔ &nbsp; RPG PORTFOLIO &nbsp; ⚔</div>
+            <div class="m-title">PHONG'S<br>WORLD</div>
+            <div class="m-sub">DEFEAT ENEMIES · EARN POINTS · UNLOCK INFO</div>
+            <canvas id="hero-cv" width="72" height="92" style="image-rendering:pixelated"></canvas>
+            <div class="m-div"></div>
+            <div class="m-btns">
+                <button class="m-btn primary" onclick="startGame()">▶ &nbsp; CHƠI NGAY</button>
+                <button class="m-btn" onclick="showHTP()">? &nbsp; CÁCH CHƠI</button>
+            </div>
+            <div class="m-ver">© 2025 PHONG · HTML / CSS / JAVASCRIPT</div>
+        </div>
+    </div>
+
+    <!-- HOW TO PLAY -->
+    <div id="s-htp" class="screen" style="z-index:200">
+        <div class="htp-box">
+            <div class="htp-h">[ HƯỚNG DẪN CHƠI ]</div>
+            <div class="htp-sec">
+                <div class="htp-sh">── ĐIỀU KHIỂN ──</div>
+                <div class="htp-grid">
+                    <div class="htp-card">
+                        <div class="htp-ico">🕹</div>
+                        <div class="htp-ct">
+                            <div class="htp-key">W A S D / ← → ↑ ↓</div>
+                            <div class="htp-desc">Di chuyển nhân vật</div>
+                        </div>
+                    </div>
+                    <div class="htp-card">
+                        <div class="htp-ico">⚔️</div>
+                        <div class="htp-ct">
+                            <div class="htp-key">SPACE / Z</div>
+                            <div class="htp-desc">Tấn công AOE quanh người</div>
+                        </div>
+                    </div>
+                    <div class="htp-card">
+                        <div class="htp-ico">💬</div>
+                        <div class="htp-ct">
+                            <div class="htp-key">ENTER</div>
+                            <div class="htp-desc">Nói chuyện / mở khóa NPC</div>
+                        </div>
+                    </div>
+                    <div class="htp-card">
+                        <div class="htp-ico">✕</div>
+                        <div class="htp-ct">
+                            <div class="htp-key">ESC</div>
+                            <div class="htp-desc">Đóng hộp thoại</div>
+                        </div>
+                    </div>
+                    <div class="htp-card">
+                        <div class="htp-ico">🔄</div>
+                        <div class="htp-ct">
+                            <div class="htp-key">R</div>
+                            <div class="htp-desc">Hồi sinh sau khi chết</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="htp-sec">
+                <div class="htp-sh">── QUÁI VẬT ──</div>
+                <div class="htp-er">
+                    <div class="htp-edot" style="background:#2a9a3a"></div>
+                    <div class="htp-en">SLIME</div>
+                    <div class="htp-es">HP 1 · Chậm · Tầm ngắn</div>
+                    <div class="htp-pts">+5 PTS</div>
+                </div>
+                <div class="htp-er">
+                    <div class="htp-edot" style="background:#9a6a1a"></div>
+                    <div class="htp-en">GOBLIN</div>
+                    <div class="htp-es">HP 2 · Nhanh · Có vũ khí</div>
+                    <div class="htp-pts">+12 PTS</div>
+                </div>
+                <div class="htp-er">
+                    <div class="htp-edot" style="background:#d0d0b8"></div>
+                    <div class="htp-en">SKELETON</div>
+                    <div class="htp-es">HP 3 · Rất nhanh · Tầm xa</div>
+                    <div class="htp-pts">+22 PTS</div>
+                </div>
+            </div>
+            <div class="htp-sec">
+                <div class="htp-sh">── MỞ KHÓA THÔNG TIN ──</div>
+                <div class="htp-ur">
+                    <div class="htp-un">ABOUT ME</div>
+                    <div class="htp-uc" style="color:#7ec67e">MIỄN PHÍ</div>
+                </div>
+                <div class="htp-ur">
+                    <div class="htp-un">SKILLS</div>
+                    <div class="htp-uc" style="color:#ffe87e">30 điểm</div>
+                </div>
+                <div class="htp-ur">
+                    <div class="htp-un">PROJECTS</div>
+                    <div class="htp-uc" style="color:#ffe87e">70 điểm</div>
+                </div>
+                <div class="htp-ur">
+                    <div class="htp-un">EDUCATION</div>
+                    <div class="htp-uc" style="color:#ffaa44">120 điểm</div>
+                </div>
+                <div class="htp-ur">
+                    <div class="htp-un">CONTACT</div>
+                    <div class="htp-uc" style="color:#ff8844">175 điểm</div>
+                </div>
+                <div class="htp-ur">
+                    <div class="htp-un">??? SECRET</div>
+                    <div class="htp-uc" style="color:#cc44ff">240 điểm</div>
+                </div>
+                <div class="htp-tip">💡 Điểm bị trừ khi mở khóa — tiếp tục đánh quái để tích thêm!</div>
+            </div>
+            <div class="htp-sec">
+                <div class="htp-sh">── MẸO ──</div>
+                <div class="htp-grid">
+                    <div class="htp-card">
+                        <div class="htp-ico">🗺</div>
+                        <div class="htp-ct">
+                            <div class="htp-key">MINIMAP</div>
+                            <div class="htp-desc">Góc trên phải — trắng=bạn, đỏ=quái, xanh/vàng=NPC</div>
+                        </div>
+                    </div>
+                    <div class="htp-card">
+                        <div class="htp-ico">✨</div>
+                        <div class="htp-ct">
+                            <div class="htp-key">AURA NPC</div>
+                            <div class="htp-desc">Xanh=đủ điểm. Vàng=đã mở. Tối=chưa đủ</div>
+                        </div>
+                    </div>
+                    <div class="htp-card">
+                        <div class="htp-ico">❤️</div>
+                        <div class="htp-ct">
+                            <div class="htp-key">HP</div>
+                            <div class="htp-desc">5 tim. Quái chạm = -1 tim. Hết = Game Over</div>
+                        </div>
+                    </div>
+                    <div class="htp-card">
+                        <div class="htp-ico">⚡</div>
+                        <div class="htp-ct">
+                            <div class="htp-key">I-FRAMES</div>
+                            <div class="htp-desc">Sau khi bị đánh, nhân vật nhấp nháy = bất tử ngắn</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="htp-back" onclick="hideHTP()">← QUAY LẠI MENU</button>
+        </div>
+    </div>
+
+    <!-- GAME CANVAS -->
+    <canvas id="cv"></canvas>
+    <div id="dialog">
+        <div id="d-port">
+            <canvas id="d-cv" width="82" height="98"></canvas>
+            <div id="d-pname">NPC<br><span>[???]</span></div>
+        </div>
+        <div id="d-content">
+            <div id="d-header">
+                <div id="d-title"></div>
+                <button id="d-close" onclick="closeDialog()">✕</button>
+            </div>
+            <div id="d-body"></div>
+            <div id="d-tags"></div>
+        </div>
+    </div>
+    <div id="hint-bar"></div>
+    <div id="toast"></div>
+
+    <script>
+        'use strict';
+        // ══════════════════════════════════════════
+        // PHONG'S RPG PORTFOLIO — Clean Build
+        // ══════════════════════════════════════════
+
+        const PF = "'Orbitron',sans-serif";
+        const PF2 = "'Rajdhani',sans-serif";
+        const PF3 = "'Exo 2',sans-serif";
+
+        // ══════════════════════════════════════════
+        // WEB AUDIO — SOUND EFFECTS (không cần file âm thanh)
+        // ══════════════════════════════════════════
+        const AC = new (window.AudioContext || window.webkitAudioContext)();
+        let audioEnabled = true;
+
+        function resumeAC() { if (AC.state === 'suspended') AC.resume(); }
+        document.addEventListener('keydown', resumeAC, { once: true });
+        document.addEventListener('click', resumeAC, { once: true });
+
+        /* Hàm nền: tạo âm thanh từ oscillator */
+        function playTone(type, freq, dur, vol = 0.22, freqEnd = null, delay = 0) {
+            if (!audioEnabled) return;
+            try {
+                const o = AC.createOscillator(), g = AC.createGain();
+                o.connect(g); g.connect(AC.destination);
+                o.type = type; o.frequency.setValueAtTime(freq, AC.currentTime + delay);
+                if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, AC.currentTime + delay + dur);
+                g.gain.setValueAtTime(vol, AC.currentTime + delay);
+                g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + delay + dur);
+                o.start(AC.currentTime + delay); o.stop(AC.currentTime + delay + dur + 0.01);
+            } catch (e) { }
+        }
+        function playNoise(dur, vol = 0.12, delay = 0) {
+            if (!audioEnabled) return;
+            try {
+                const buf = AC.createBuffer(1, AC.sampleRate * dur, AC.sampleRate);
+                const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
+                const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+                s.buffer = buf; f.type = 'bandpass'; f.frequency.value = 800; f.Q.value = 0.5;
+                s.connect(f); f.connect(g); g.connect(AC.destination);
+                g.gain.setValueAtTime(vol, AC.currentTime + delay);
+                g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + delay + dur);
+                s.start(AC.currentTime + delay); s.stop(AC.currentTime + delay + dur + 0.01);
+            } catch (e) { }
+        }
+
+        /* === SFX library === */
+        const SFX = {
+            /* Tấn công — swoosh ngắn */
+            attack() {
+                playTone('sine', 480, 0.08, 0.18, 180);
+                playNoise(0.07, 0.08);
+            },
+            /* Đánh trúng quái — impact */
+            hit() {
+                playTone('square', 200, 0.06, 0.14, 80);
+                playNoise(0.05, 0.10);
+            },
+            /* Quái chết — fanfare nhỏ */
+            kill() {
+                playTone('square', 300, 0.06, 0.20, 600);
+                playTone('square', 450, 0.06, 0.16, 900, 0.06);
+                playTone('square', 600, 0.08, 0.14, 1200, 0.12);
+            },
+            /* Nhân vật bị đánh — damage */
+            hurt() {
+                playTone('sawtooth', 150, 0.14, 0.28, 60);
+                playNoise(0.10, 0.15);
+            },
+            /* Mở khóa NPC thành công — unlock chime */
+            unlock() {
+                [523, 659, 784, 1047].forEach((f, i) => playTone('sine', f, 0.18, 0.2, f * 1.02, i * 0.09));
+            },
+            /* Nói chuyện với NPC — dialog open */
+            dialog() {
+                playTone('sine', 440, 0.09, 0.15, 550);
+                playTone('sine', 550, 0.07, 0.09, 660, 0.09);
+            },
+            /* Không đủ điểm — denied */
+            denied() {
+                playTone('square', 180, 0.10, 0.18, 120);
+                playTone('square', 140, 0.10, 0.12, 100, 0.10);
+            },
+            /* Click menu */
+            click() {
+                playTone('sine', 660, 0.06, 0.12, 880);
+            },
+            /* Game over */
+            gameover() {
+                playTone('sawtooth', 220, 0.18, 0.22, 110);
+                playTone('sawtooth', 165, 0.16, 0.22, 82, 0.18);
+                playTone('sawtooth', 110, 0.20, 0.30, 55, 0.36);
+            },
+            /* Score milestone blink */
+            score() {
+                playTone('sine', 880, 0.05, 0.10, 1100);
+            },
+        };
+
+        let lastHP = 5; /* theo dõi HP để trigger hurt sound */
+
+        // ── CHAR COLORS ──
+        const CHAR = { hair: '#3a2a10', skin: '#e8c4a0', shirt: '#4a8a6a', pants: '#2a3a5a', eye: '#3a5a8a', lamp: '#ffe87e' };
+
+        // ── NPC DATA — điền thông tin của bạn vào đây ──
+        const NPC_DATA = [
+            {
+                id: 'about', x: 300, y: 260, cost: 0,
+                shirt: '#4a7aaa', hair: '#2a2a5a', skin: '#e8d4c0', eye: '#5a8ad8',
+                label: 'ABOUT ME', sublabel: '[ MIỄN PHÍ ]',
+                title: '[ PHONG — DEVELOPER ]',
+                body: 'Xin chào! Tôi là Phong,\nsinh viên IT tại Trường Cao Đẳng TDC.\nĐam mê tạo web tương tác\nđẹp mắt và sáng tạo.',
+                tags: [{ t: 'Frontend Dev', c: '#1a4a5a', tc: '#7ec8e8' }, { t: 'Creative', c: '#1a3a2a', tc: '#7ec87e' }, { t: 'Trường Cao Đẳng TDC', c: '#3a2a1a', tc: '#c8a87e' }]
+            },
+            {
+                id: 'skills', x: 1290, y: 260, cost: 30,
+                shirt: '#7a4aaa', hair: '#f0e0ff', skin: '#e8d8f0', eye: '#aa7aee',
+                label: 'SKILLS', sublabel: '[ 30 điểm ]',
+                title: '[ KỸ NĂNG & VŨ KHÍ ]',
+                body: 'HTML · CSS · JavaScript\nAnimation · Canvas API\nResponsive Design · Git\nCSS Keyframes · Flexbox',
+                tags: [{ t: 'HTML/CSS', c: '#1a4a2a', tc: '#7ec87e' }, { t: 'JavaScript', c: '#3a3a1a', tc: '#c8c87e' }, { t: 'Animation', c: '#2a1a4a', tc: '#a87ec8' }]
+            },
+            {
+                id: 'projects', x: 300, y: 960, cost: 70,
+                shirt: '#aa6a2a', hair: '#1a0a08', skin: '#d4a878', eye: '#8a5a2a',
+                label: 'PROJECTS', sublabel: '[ 70 điểm ]',
+                title: '[ NHIỆM VỤ HOÀN THÀNH ]',
+                body: '• Shop bán đồ trực tuyến\n• RPG Portfolio (Game 2D)\n• Cyberpunk Art Gallery\n• Canvas Game Framework',
+                tags: [{ t: 'Dự án', c: '#3a2a1a', tc: '#c8a87e' }, { t: 'Open source', c: '#1a2a1a', tc: '#7ec87e' }, { t: 'WIP', c: '#3a1a1a', tc: '#c87e7e' }]
+            },
+            {
+                id: 'edu', x: 1290, y: 960, cost: 120,
+                shirt: '#aa3a6a', hair: '#0a0818', skin: '#e0c8b8', eye: '#8a3a5a',
+                label: 'EDUCATION', sublabel: '[ 120 điểm ]',
+                title: '[ HỌC VẤN & HÀNH TRÌNH ]',
+                body: 'Chuyên ngành: CNTT\nTự học web qua projects\nHọc animation & canvas\nLiên tục cải thiện mỗi ngày',
+                tags: [{ t: 'Sinh viên IT', c: '#2a1a4a', tc: '#a87ec8' }, { t: 'Self-taught', c: '#1a2a4a', tc: '#7ea8c8' }]
+            },
+            {
+                id: 'contact', x: 800, y: 200, cost: 175,
+                shirt: '#2aaa5a', hair: '#0a2a18', skin: '#e8e0c8', eye: '#2a8a5a',
+                label: 'CONTACT', sublabel: '[ 175 điểm ]',
+                title: '[ LIÊN LẠC VỚI TÔI ]',
+                body: 'Email: nguyenhuuphong010806@gmail.com\n GitHub: https://github.com/nguyenhuuphong010806-bot\nFacebook: https://www.facebook.com/xinxo.my.3\n► Luôn sẵn sàng hợp tác!',
+                tags: [{ t: 'Email', c: '#3a1a2a', tc: '#c8907e' }, { t: 'GitHub', c: '#1a1a1a', tc: '#c8c8c8' }, { t: 'Open to work', c: '#0e2a18', tc: '#7ec87e' }]
+            },
+            {
+                id: 'secret', x: 800, y: 1050, cost: 240,
+                shirt: '#2a2a4a', hair: '#7a5aaa', skin: '#b8b8d8', eye: '#cc44ff',
+                label: '??? SECRET', sublabel: '[ 240 điểm ]',
+                title: '[ BÍ MẬT ĐÃ MỞ KHÓA! ]',
+                body: 'Bạn đã tìm ra Easter egg!\nSở thích: nghe nhạc lo-fi,\nchơi indie game, vẽ pixel,\nxem phim sau giờ code.',
+                tags: [{ t: 'Easter egg!', c: '#2a2a1a', tc: '#c8c87e' }, { t: 'Hidden', c: '#1a1a2a', tc: '#a87ec8' }]
+            },
+        ];
+
+        const ETYPES = {
+            slime: { name: 'Slime', hp: 1, pts: 5, spd: 1.0, detect: 130, col: '#2a9a3a', col2: '#1a7a2a', eyeC: '#ff3333', size: 14 },
+            goblin: { name: 'Goblin', hp: 2, pts: 12, spd: 1.8, detect: 175, col: '#9a6a1a', col2: '#6a4a0a', eyeC: '#ffaa00', size: 12 },
+            skeleton: { name: 'Skeleton', hp: 3, pts: 22, spd: 2.1, detect: 215, col: '#d0d0b8', col2: '#a0a090', eyeC: '#44aaff', size: 13 },
+        };
+        const EKEYS = Object.keys(ETYPES);
+
+        const MAP_W = 1600, MAP_H = 1200, MAX_E = 15, SPAWN_F = 250;
+        const DECOS = [], PATHS = [], OBSTACLES = [];
+
+        // ── CANVAS ──
+        const cv = document.getElementById('cv');
+        const ctx = cv.getContext('2d');
+        const dcv = document.getElementById('d-cv');
+        const dctx = dcv.getContext('2d');
+        let W = 0, H = 0;
+
+        function resizeCV() {
+            W = window.innerWidth; H = window.innerHeight;
+            cv.width = W; cv.height = H;
+        }
+        window.addEventListener('resize', resizeCV);
+
+        // ── GAME STATE ──
+        const player = {
+            x: MAP_W / 2, y: MAP_H / 2, spd: 2.7, size: 11,
+            hp: 5, maxHp: 5, invincible: 0, atkTimer: 0, atkCool: 0,
+            atkRadius: 55, unlocked: new Set()
+        };
+        let enemies = [], particles = [], floatTexts = [];
+        let score = 0, tick = 0, spawnTimer = 0, camX = 0, camY = 0;
+        let gState = 'playing';
+        let pRaf = null, ptick = 0, typeTimer = null, interactCD = 0, toastTimer = null;
+        let gameLoopRunning = false;
+
+        // ── CAMERA ──
+        function updateCam() {
+            camX = Math.max(0, Math.min(MAP_W - W, player.x - W / 2));
+            camY = Math.max(0, Math.min(MAP_H - H, player.y - H / 2));
+        }
+        const wx = x => x - camX, wy = y => y - camY;
+
+        // ── BUILD DECORATIONS ──
+        function buildDecos() {
+            const rn = (a, b) => a + Math.random() * (b - a);
+            for (let i = 0; i < 25; i++) {
+                let x, y, ok;
+                do {
+                    x = rn(80, MAP_W - 80); y = rn(80, MAP_H - 80);
+                    ok = NPC_DATA.every(n => Math.hypot(n.x - x, n.y - y) > 130) && DECOS.every(d => Math.hypot(d.x - x, d.y - y) > 60);
+                } while (!ok);
+                const s = rn(16, 22);
+                DECOS.push({ type: 'oak', x, y, s, ph: Math.random() * 100 });
+                OBSTACLES.push({ x, y, r: s * 0.42 }); // trunk base radius
+            }
+            for (let i = 0; i < 20; i++) {
+                let x, y, ok;
+                do {
+                    x = rn(80, MAP_W - 80); y = rn(80, MAP_H - 80);
+                    ok = NPC_DATA.every(n => Math.hypot(n.x - x, n.y - y) > 130) && DECOS.every(d => Math.hypot(d.x - x, d.y - y) > 50);
+                } while (!ok);
+                const s = rn(14, 18);
+                DECOS.push({ type: 'pine', x, y, s, ph: Math.random() * 100 });
+                OBSTACLES.push({ x, y, r: s * 0.28 }); // pine trunk thinner
+            }
+            for (let i = 0; i < 22; i++) {
+                const s = rn(6, 12);
+                const rx = rn(60, MAP_W - 60), ry = rn(60, MAP_H - 60);
+                DECOS.push({ type: 'rock', x: rx, y: ry, s });
+                OBSTACLES.push({ x: rx, y: ry, r: s * 1.1 });
+            }
+            for (let i = 0; i < 60; i++) DECOS.push({ type: 'grass', x: rn(20, MAP_W - 20), y: rn(20, MAP_H - 20), s: rn(2, 4) });
+            for (let i = 0; i < 35; i++) DECOS.push({ type: 'dirt', x: rn(40, MAP_W - 40), y: rn(40, MAP_H - 40), s: rn(10, 24) });
+            for (let i = 0; i < NPC_DATA.length - 1; i++)
+                PATHS.push({ x1: NPC_DATA[i].x, y1: NPC_DATA[i].y, x2: NPC_DATA[i + 1].x, y2: NPC_DATA[i + 1].y });
+        }
+
+        // ── DRAW BACKGROUND ──
+        function drawBG() {
+            ctx.fillStyle = '#061006'; ctx.fillRect(0, 0, W, H);
+            const ts = 32, ox = ((-camX) % ts + ts) % ts, oy = ((-camY) % ts + ts) % ts;
+            for (let gx = ox - ts; gx < W + ts; gx += ts) {
+                for (let gy = oy - ts; gy < H + ts; gy += ts) {
+                    const n = Math.sin((gx + camX) * 0.013) * Math.cos((gy + camY) * 0.011);
+                    if (n > 0.55) { ctx.fillStyle = '#051205'; ctx.fillRect(gx, gy, ts, ts); }
+                    else if (n < -0.5) { ctx.fillStyle = '#0a180a'; ctx.fillRect(gx, gy, ts, ts); }
+                }
+            }
+            ctx.save();
+            ctx.strokeStyle = 'rgba(40,28,10,0.42)'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+            PATHS.forEach(p => { ctx.beginPath(); ctx.moveTo(wx(p.x1), wy(p.y1)); ctx.lineTo(wx(p.x2), wy(p.y2)); ctx.stroke(); });
+            ctx.strokeStyle = 'rgba(52,36,12,0.2)'; ctx.lineWidth = 36;
+            PATHS.forEach(p => { ctx.beginPath(); ctx.moveTo(wx(p.x1), wy(p.y1)); ctx.lineTo(wx(p.x2), wy(p.y2)); ctx.stroke(); });
+            ctx.restore();
+            DECOS.forEach(d => {
+                if (d.type === 'dirt') {
+                    const px = wx(d.x), py = wy(d.y);
+                    if (px < -40 || px > W + 40 || py < -40 || py > H + 40) return;
+                    ctx.fillStyle = 'rgba(42,28,8,0.26)';
+                    ctx.beginPath(); ctx.ellipse(px, py, d.s, d.s * .52, 0, 0, Math.PI * 2); ctx.fill();
+                } else if (d.type === 'grass') {
+                    const px = wx(d.x), py = wy(d.y);
+                    if (px < -10 || px > W + 10 || py < -10 || py > H + 10) return;
+                    ctx.fillStyle = 'rgba(18,52,18,0.36)';
+                    ctx.fillRect(px, py, d.s, d.s * 2.2); ctx.fillRect(px + d.s * .6, py + d.s * .4, d.s * .7, d.s * 1.6);
+                }
+            });
+            ctx.strokeStyle = '#1e3a1e'; ctx.lineWidth = 4;
+            ctx.strokeRect(wx(0), wy(0), MAP_W, MAP_H);
+        }
+
+        // ── OAK TREE ──
+        function drawOak(x, y, size) {
+            const px = wx(x), py = wy(y);
+            if (px < -size * 3 || px > W + size * 3 || py < -size * 5 || py > H + size) return;
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath(); ctx.ellipse(px, py + size * .22, size * .9, size * .3, 0, 0, Math.PI * 2); ctx.fill();
+            const tg = ctx.createLinearGradient(px - size * .4, py, px + size * .4, py);
+            tg.addColorStop(0, '#1e1008'); tg.addColorStop(.4, '#3a2a10'); tg.addColorStop(1, '#2a1a08');
+            ctx.fillStyle = tg;
+            ctx.beginPath(); ctx.moveTo(px - size * .25, py - size * 1.5); ctx.lineTo(px + size * .25, py - size * 1.5);
+            ctx.lineTo(px + size * .42, py + size * .24); ctx.lineTo(px - size * .42, py + size * .24); ctx.fill();
+            const dL = (cx, cy, r, c1, c2) => {
+                ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(cx + 2, cy + 3, r, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+            };
+            dL(px - size * .6, py - size * 1.7, size * .9, '#1a5a1a', '#0e3a1e');
+            dL(px + size * .6, py - size * 1.8, size * .9, '#1a5a1a', '#0e3a1e');
+            dL(px, py - size * 2.3, size * 1.05, '#2a7a2a', '#1a4a1e');
+            dL(px - size * .3, py - size * 2.75, size * .82, '#3a9a3a', '#2a6a2e');
+            dL(px + size * .3, py - size * 2.65, size * .82, '#3a9a3a', '#2a6a2e');
+            ctx.fillStyle = 'rgba(80,180,80,0.1)'; ctx.beginPath(); ctx.arc(px - size * .1, py - size * 2.6, size * .4, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // ── PINE TREE ──
+        function drawPine(x, y, size, ph) {
+            const px = wx(x), py = wy(y);
+            if (px < -size * 2 || px > W + size * 2 || py < -size * 5 || py > H + size) return;
+            ctx.fillStyle = 'rgba(0,0,0,0.26)';
+            ctx.beginPath(); ctx.ellipse(px, py + size * .12, size * .62, size * .24, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#2a1a08'; ctx.fillRect(px - size * .15, py - size * 1.0, size * .3, size * 1.1);
+            const wind = Math.sin(tick * .05 + ph) * 1.8;
+            const dL = (yt, w, h, c1, c2) => {
+                const ws = yt < py - size * 2 ? 1.6 : .6;
+                ctx.fillStyle = c2; ctx.fillRect(px - w / 2 + 2, yt + 2, w, h);
+                ctx.fillStyle = c1; ctx.fillRect(px - w / 2 + wind * ws, yt, w, h);
+            };
+            dL(py - size * 1.8, size * 1.65, size * .92, '#1a4a1a', '#0d2a0d');
+            dL(py - size * 2.5, size * 1.35, size * .82, '#2a6a2a', '#1a3a1e');
+            dL(py - size * 3.1, size * 1.05, size * .72, '#3a8a3a', '#2a5a2e');
+            dL(py - size * 3.6, size * .65, size * .62, '#4aaa4a', '#3a7a3a');
+        }
+
+        // ── ROCK ──
+        function drawRock(x, y, s) {
+            const px = wx(x), py = wy(y);
+            if (px < -s * 2 || px > W + s * 2 || py < -s || py > H + s) return;
+            ctx.fillStyle = 'rgba(0,0,0,0.24)';
+            ctx.beginPath(); ctx.ellipse(px + 1, py + s * .68, s * 1.3, s * .42, 0, 0, Math.PI * 2); ctx.fill();
+            const rg = ctx.createLinearGradient(px - s, py - s * .6, px + s, py + s * .6);
+            rg.addColorStop(0, '#5a5a50'); rg.addColorStop(.5, '#4a4a44'); rg.addColorStop(1, '#3a3a38');
+            ctx.fillStyle = rg; ctx.fillRect(px - s, py - s * .62, s * 2, s * 1.22);
+            ctx.fillStyle = '#6a6a60'; ctx.fillRect(px - s * .65, py - s * .92, s * 1.3, s * .52);
+            ctx.fillStyle = '#2e2e2c'; ctx.fillRect(px - s * .85, py + s * .1, s * 1.7, s * .35);
+        }
+
+        // ── NPC ──
+        function drawNPC(npc) {
+            const px = wx(npc.x), py = wy(npc.y);
+            if (px < -80 || px > W + 80 || py < -100 || py > H + 30) return;
+            const unlocked = player.unlocked.has(npc.id), canTalk = score >= npc.cost && !unlocked;
+            const s = 16, bob = Math.sin(tick * .04 + npc.x * .008) * 2;
+            if (canTalk) { const a = .12 + Math.abs(Math.sin(tick * .07)) * .14; ctx.fillStyle = `rgba(126,198,126,${a})`; ctx.beginPath(); ctx.ellipse(px, py - s, s * 1.9, s * 2.4, 0, 0, Math.PI * 2); ctx.fill(); }
+            if (unlocked) { const a = .08 + Math.abs(Math.sin(tick * .05)) * .08; ctx.fillStyle = `rgba(255,232,80,${a})`; ctx.beginPath(); ctx.ellipse(px, py - s, s * 1.7, s * 2.1, 0, 0, Math.PI * 2); ctx.fill(); }
+            if (!unlocked && !canTalk) { ctx.fillStyle = 'rgba(80,40,40,.14)'; ctx.beginPath(); ctx.ellipse(px, py - s, s * 1.6, s * 2.0, 0, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = 'rgba(0,0,0,.26)'; ctx.beginPath(); ctx.ellipse(px, py + 3, s * .85, s * .26, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#2a3a5a'; ctx.fillRect(px - s * .44, py - s * .3 + bob, s * .38, s * .82); ctx.fillRect(px + s * .06, py - s * .3 + bob, s * .38, s * .82);
+            ctx.fillStyle = unlocked ? npc.shirt : (canTalk ? npc.shirt : '#3a3a4a');
+            ctx.fillRect(px - s * .55, py - s * 1.15 + bob, s * 1.1, s * .9); ctx.fillRect(px - s * .9, py - s + bob, s * .35, s * .55); ctx.fillRect(px + s * .55, py - s + bob, s * .35, s * .55);
+            ctx.fillStyle = unlocked ? npc.skin : (canTalk ? npc.skin : '#8a8a9a'); ctx.fillRect(px - s * .42, py - s * 1.98 + bob, s * .84, s * .9);
+            ctx.fillStyle = unlocked ? npc.hair : '#2a2a3a'; ctx.fillRect(px - s * .46, py - s * 2.34 + bob, s * .92, s * .44); ctx.fillRect(px - s * .52, py - s * 2.15 + bob, s * .14, s * .52); ctx.fillRect(px + s * .38, py - s * 2.15 + bob, s * .14, s * .52);
+            if (unlocked || canTalk) { ctx.fillStyle = npc.eye; ctx.fillRect(px - s * .3, py - s * 1.72 + bob, s * .2, s * .2); ctx.fillRect(px + s * .1, py - s * 1.72 + bob, s * .2, s * .2); ctx.fillStyle = '#c87a7a'; ctx.fillRect(px - s * .2, py - s * 1.46 + bob, s * .4, s * .12); }
+            else { ctx.fillStyle = '#666'; ctx.fillRect(px - s * .28, py - s * 1.72 + bob, s * .18, s * .18); ctx.fillRect(px + s * .1, py - s * 1.72 + bob, s * .18, s * .18); ctx.fillStyle = '#884444'; ctx.fillRect(px - s * .2, py - s * 1.44 + bob, s * .4, s * .1); }
+            const iy = py - s * 2.55 + bob; ctx.textAlign = 'center';
+            if (unlocked) { ctx.fillStyle = `rgba(255,232,80,${.7 + Math.sin(tick * .08) * .3})`; ctx.font = `${s + 4}px serif`; ctx.fillText('★', px, iy); }
+            else if (canTalk) { ctx.fillStyle = Math.floor(tick / 12) % 2 === 0 ? '#7ec67e' : '#3a7a3a'; ctx.font = `bold ${s}px ${PF}`; ctx.fillText('!', px, iy); }
+            else { ctx.font = `${s + 2}px serif`; ctx.fillText('🔒', px, iy); }
+            const lf = Math.max(5, Math.round(W * .008)); ctx.font = `${lf}px ${PF}`;
+            ctx.fillStyle = unlocked ? '#ffe87e' : (canTalk ? '#7ec67e' : '#5a7a5a'); ctx.fillText(npc.label, px, py + s * .85 + bob);
+            if (!unlocked) { ctx.fillStyle = '#3a5a3a'; ctx.fillText(npc.sublabel, px, py + s * .85 + lf + bob + 4); }
+            ctx.textAlign = 'start';
+        }
+
+        // ── ENEMY ──
+        function hpBar(x, y, w, h, mh) { ctx.fillStyle = '#401010'; ctx.fillRect(x - w / 2, y, w, 3); ctx.fillStyle = '#ff4444'; ctx.fillRect(x - w / 2, y, w * (h / mh), 3); }
+        function drawEnemy(e) {
+            const px = wx(e.x), py = wy(e.y);
+            if (px < -60 || px > W + 60 || py < -70 || py > H + 30) return;
+            if (e.hf > 0) e.hf--;
+            if (e.type === 'slime') {
+                const ET = e.td, s = ET.size, bob = Math.abs(Math.sin(tick * .1 + e.x)) * 3;
+                ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(px, py + 2, s * 1.1, s * .3, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = ET.col; ctx.fillRect(px - s, py - s + bob, s * 2, s - bob);
+                ctx.fillStyle = ET.col2; ctx.fillRect(px - s * .8, py - s * .3, s * 1.6, s * .3);
+                ctx.fillStyle = ET.eyeC; ctx.fillRect(px - s * .4, py - s * .65 + bob * .5, 2, 2); ctx.fillRect(px + s * .2, py - s * .65 + bob * .5, 2, 2);
+                hpBar(px, py - s - 6, s * 1.8, e.hp, ET.hp);
+            } else if (e.type === 'goblin') {
+                const ET = e.td, s = ET.size, lp = e.moving && Math.floor(tick / 6) % 2 === 0, sh = e.hf > 0 ? (Math.random() - .5) * 4 : 0;
+                const gx2 = px + sh;
+                ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(gx2, py + 2, s * .88, s * .24, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = ET.col2; ctx.fillRect(gx2 - s * .4, py - s * .2, s * .33, s * .7 + (lp ? 2 : -2)); ctx.fillRect(gx2 + s * .07, py - s * .2, s * .33, s * .7 + (lp ? -2 : 2));
+                ctx.fillStyle = ET.col; ctx.fillRect(gx2 - s * .55, py - s * 1.05, s * 1.1, s * .9);
+                ctx.fillStyle = '#6a4a0a'; ctx.fillRect(gx2 - s * .45, py - s * 1.6, s * .9, s * .6);
+                ctx.fillStyle = ET.eyeC; ctx.fillRect(gx2 - s * .25, py - s * 1.4, 2, 2); ctx.fillRect(gx2 + s * .1, py - s * 1.4, 2, 2);
+                hpBar(gx2, py - s - 8, s * 2.2, e.hp, ET.hp);
+            } else {
+                const ET = e.td, s = ET.size, lp = e.moving && Math.floor(tick / 5) % 2 === 0, sh = e.hf > 0 ? (Math.random() - .5) * 3 : 0;
+                const sx2 = px + sh;
+                ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(sx2, py + 2, s * .88, s * .22, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = ET.col2; ctx.fillRect(sx2 - s * .37, py - s * .2, s * .3, s * .72 + (lp ? 2 : -2)); ctx.fillRect(sx2 + s * .07, py - s * .2, s * .3, s * .72 + (lp ? -2 : 2));
+                ctx.fillStyle = ET.col; ctx.fillRect(sx2 - s * .45, py - s * 1.1, s * .9, s * .9);
+                for (let r = 0; r < 3; r++) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(sx2 - s * .38, py - s * .94 + r * s * .26, s * .76, s * .06); }
+                ctx.fillStyle = ET.col; ctx.fillRect(sx2 - s * .38, py - s * 2.0, s * .76, s * .95);
+                ctx.fillStyle = ET.col2; ctx.fillRect(sx2 - s * .28, py - s * 1.12, s * .56, s * .14);
+                ctx.fillStyle = '#eee'; ctx.fillRect(sx2 - s * .22, py - s * 1.12, s * .12, s * .14);
+                ctx.fillStyle = ET.eyeC; ctx.fillRect(sx2 - s * .2, py - s * 1.62, 2, 2); ctx.fillRect(sx2 + s * .05, py - s * 1.62, 2, 2);
+                hpBar(sx2, py - s - 8, s * 2.2, e.hp, ET.hp);
+            }
+        }
+
+        // ── PLAYER ──
+        function drawPlayer() {
+            if (player.invincible > 0 && Math.floor(tick / 5) % 2 === 1) return;
+            const px = wx(player.x), py = wy(player.y), C = CHAR, s = player.size;
+            const mv = keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || keys.w || keys.a || keys.s || keys.d || keys.W || keys.A || keys.S || keys.D;
+            const lp = mv && Math.floor(tick / 7) % 2 === 0;
+            const lL = lp ? 1.8 : -1.8, lR = lp ? -1.8 : 1.8, aL = lp ? -1.5 : 1.5, aR = lp ? 1.5 : -1.5;
+            if (player.atkTimer > 0) {
+                const a = (player.atkTimer / 22) * .55;
+                ctx.fillStyle = `rgba(255,255,180,${a})`; ctx.beginPath(); ctx.arc(px, py - s, player.atkRadius, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = `rgba(255,240,100,${a * .9})`; ctx.lineWidth = 2.5; ctx.stroke();
+            }
+            ctx.fillStyle = 'rgba(0,0,0,.24)'; ctx.beginPath(); ctx.ellipse(px, py + 2, s * .88, s * .27, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = C.pants; ctx.fillRect(px - s * .45, py - s * .3 + lL, s * .38, s * .85); ctx.fillRect(px + s * .07, py - s * .3 + lR, s * .38, s * .85);
+            ctx.fillStyle = C.shirt; ctx.fillRect(px - s * .56, py - s * 1.15, s * 1.12, s * .9); ctx.fillRect(px - s * .92, py - s + aL, s * .36, s * .58); ctx.fillRect(px + s * .56, py - s + aR, s * .36, s * .58);
+            ctx.fillStyle = C.skin; ctx.fillRect(px - s * .44, py - s * 1.7, s * .88, s * .58);
+            ctx.fillStyle = C.hair; ctx.fillRect(px - s * .5, py - s * 2.05, s * 1.0, s * .4);
+            ctx.fillStyle = C.eye; ctx.fillRect(px - s * .26, py - s * 1.5, 2, 2); ctx.fillRect(px + s * .12, py - s * 1.5, 2, 2);
+            const lg = .75 + Math.abs(Math.sin(tick * .06)) * .25;
+            ctx.fillStyle = `rgba(255,232,100,${lg * .38})`; ctx.fillRect(px - s * .2, py - s * 2.95, s * .4, s * .4);
+            ctx.fillStyle = C.lamp; ctx.fillRect(px - s * .12, py - s * 2.82, s * .24, s * .24);
+        }
+
+        // ── FX ──
+        function drawFX() {
+            particles.forEach(pt => { ctx.globalAlpha = pt.life / pt.maxLife; ctx.fillStyle = pt.col; ctx.fillRect(wx(pt.x) - pt.s / 2, wy(pt.y) - pt.s / 2, pt.s, pt.s); });
+            floatTexts.forEach(f => { ctx.globalAlpha = f.life / f.maxLife; ctx.font = `bold ${f.fs}px ${PF}`; ctx.fillStyle = f.col; ctx.textAlign = 'center'; ctx.fillText(f.text, wx(f.x), wy(f.y)); });
+            ctx.globalAlpha = 1; ctx.textAlign = 'start';
+        }
+        function spawnParticles(x, y, col, n = 9) { for (let i = 0; i < n; i++) { const a = (Math.PI * 2 * i / n) + Math.random() * .6, spd = 1.8 + Math.random() * 2.8; particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, s: 3 + Math.random() * 4, col, life: 35 + Math.random() * 20, maxLife: 55 }); } }
+        function spawnFloat(x, y, text, col) { const fs = Math.max(7, Math.round(W * .012)); floatTexts.push({ x, y, text, col, fs, life: 65, maxLife: 65, vy: -.9 }); }
+        function updateFX() {
+            for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vx *= .91; p.vy *= .91; p.life--; if (p.life <= 0) particles.splice(i, 1); }
+            for (let i = floatTexts.length - 1; i >= 0; i--) { const f = floatTexts[i]; f.y += f.vy; f.life--; if (f.life <= 0) floatTexts.splice(i, 1); }
+        }
+
+        // ── HUD ──
+        function drawHUD() {
+            const p = 16, hs = Math.max(13, Math.round(W * .022));
+            // Tim HP
+            ctx.font = `${hs}px serif`;
+            for (let i = 0; i < player.maxHp; i++) {
+                ctx.globalAlpha = i < player.hp ? 1 : .18;
+                ctx.fillText(i < player.hp ? '❤️' : '🖤', p + i * (hs + 5), p + hs);
+            }
+            ctx.globalAlpha = 1;
+
+            // Score
+            const sf = Math.max(12, Math.round(W * .016));
+            ctx.font = `700 ${sf}px ${PF}`; ctx.fillStyle = '#7ec67e';
+            ctx.fillText('SCORE  ' + score, p, p + hs + sf + 12);
+            ctx.font = `500 ${Math.max(10, Math.round(W * .013))}px ${PF3}`; ctx.fillStyle = 'rgba(160,210,160,.55)';
+            ctx.fillText('UNLOCKED  ' + player.unlocked.size + ' / 6', p, p + hs + sf * 2 + 18);
+
+            // Minimap
+            const mm = { w: 112, h: 84, x: W - 126, y: 12 };
+            ctx.fillStyle = 'rgba(4,12,4,.84)'; ctx.fillRect(mm.x, mm.y, mm.w, mm.h);
+            ctx.strokeStyle = '#1e3a1e'; ctx.lineWidth = 1.5; ctx.strokeRect(mm.x, mm.y, mm.w, mm.h);
+            const tx = x => mm.x + x / MAP_W * mm.w, ty = y => mm.y + y / MAP_H * mm.h;
+            NPC_DATA.forEach(n => {
+                ctx.fillStyle = player.unlocked.has(n.id) ? '#ffe87e' : (score >= n.cost ? '#7ec67e' : '#3a5a3a');
+                ctx.fillRect(tx(n.x) - 2, ty(n.y) - 2, 4, 4);
+            });
+            enemies.forEach(e => { ctx.fillStyle = e.td.col + 'cc'; ctx.fillRect(tx(e.x) - 1.5, ty(e.y) - 1.5, 3, 3); });
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(tx(player.x) - 2.5, ty(player.y) - 2.5, 5, 5);
+            ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1;
+            ctx.strokeRect(tx(camX), ty(camY), mm.w * (W / MAP_W), mm.h * (H / MAP_H));
+
+            // Minimap label
+            ctx.font = `600 ${Math.max(9, Math.round(W * .011))}px ${PF3}`;
+            ctx.fillStyle = '#3a5a3a'; ctx.textAlign = 'center';
+            ctx.fillText('MINIMAP', mm.x + mm.w / 2, mm.y - 3);
+            ctx.textAlign = 'start';
+
+            // Sound toggle button
+            const sb = { x: W - 34, y: 12, w: 22, h: 22 };
+            ctx.fillStyle = 'rgba(6,16,6,.8)'; ctx.fillRect(sb.x, sb.y, sb.w, sb.h);
+            ctx.strokeStyle = '#2a4a2a'; ctx.lineWidth = 1; ctx.strokeRect(sb.x, sb.y, sb.w, sb.h);
+            ctx.font = `${14}px serif`; ctx.textAlign = 'center';
+            ctx.fillText(audioEnabled ? '🔊' : '🔇', sb.x + sb.w / 2, sb.y + sb.h * .75);
+            ctx.textAlign = 'start';
+
+            // Game over overlay
+            if (player.hp <= 0) {
+                ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillRect(0, 0, W, H);
+                const gf = Math.max(18, Math.round(W * .036));
+                ctx.font = `900 ${gf}px ${PF}`; ctx.fillStyle = '#ff4444'; ctx.textAlign = 'center';
+                ctx.fillText('GAME OVER', W / 2, H / 2 - gf * .9);
+                ctx.font = `500 ${Math.round(gf * .44)}px ${PF3}`; ctx.fillStyle = '#a8a8a8';
+                ctx.fillText('Nhấn  R  để thử lại', W / 2, H / 2 + gf * .6);
+                ctx.textAlign = 'start';
+            }
+        }
+
+        // Click sound toggle button
+        cv.addEventListener('click', e => {
+            const sb = { x: W - 34, y: 12, w: 22, h: 22 };
+            if (e.clientX >= sb.x && e.clientX <= sb.x + sb.w && e.clientY >= sb.y && e.clientY <= sb.y + sb.h) {
+                audioEnabled = !audioEnabled; SFX.click();
+            }
+        });
+
+        // ── PORTRAIT ──
+        function drawPortrait(npc, t) {
+            dctx.clearRect(0, 0, dcv.width, dcv.height);
+            const ox = dcv.width / 2, oy = dcv.height / 2 + 8;
+            const mO = Math.floor(t / 22) % 2 === 0, eB = Math.floor(t / 140) % 4 === 0;
+            dctx.fillStyle = 'rgba(0,0,0,.3)'; dctx.fillRect(ox - 22, oy - 15, 44, 40);
+            dctx.fillStyle = npc.shirt; dctx.fillRect(ox - 26, oy + 10, 52, 30); dctx.fillRect(ox - 35, oy + 18, 10, 15); dctx.fillRect(ox + 25, oy + 18, 10, 15);
+            dctx.fillStyle = npc.skin; dctx.fillRect(ox - 20, oy - 18, 40, 30);
+            dctx.fillStyle = npc.hair; dctx.fillRect(ox - 23, oy - 27, 46, 11); dctx.fillRect(ox - 23, oy - 18, 5, 12); dctx.fillRect(ox + 18, oy - 18, 5, 12);
+            if (!eB) { dctx.fillStyle = npc.eye; dctx.fillRect(ox - 11, oy - 11, 4, 4); dctx.fillRect(ox + 7, oy - 11, 4, 4); dctx.fillStyle = '#fff'; dctx.fillRect(ox - 6, oy - 11, 2, 2); dctx.fillRect(ox + 7, oy - 11, 2, 2); }
+            else { dctx.fillStyle = '#555'; dctx.fillRect(ox - 11, oy - 9, 4, 2); dctx.fillRect(ox + 7, oy - 9, 4, 2); }
+            dctx.fillStyle = '#c87a7a';
+            if (mO) { dctx.fillRect(ox - 5, oy + 2, 10, 5); dctx.fillStyle = '#502020'; dctx.fillRect(ox - 3, oy + 3, 6, 3); }
+            else dctx.fillRect(ox - 5, oy + 2, 10, 2);
+        }
+        function startPortrait(npc) { stopPortrait(); ptick = 0; function f() { ptick++; drawPortrait(npc, ptick); pRaf = requestAnimationFrame(f); } f(); }
+        function stopPortrait() { if (pRaf) { cancelAnimationFrame(pRaf); pRaf = null; } dctx.clearRect(0, 0, dcv.width, dcv.height); }
+
+        // ── DIALOG ──
+        function openDialog(npc) {
+            gState = 'dialog';
+            document.getElementById('d-title').textContent = npc.title;
+            document.getElementById('d-pname').innerHTML = npc.label + '<br><span>[NPC]</span>';
+            const bodyEl = document.getElementById('d-body'); bodyEl.textContent = ''; bodyEl.classList.remove('done');
+            const tagsEl = document.getElementById('d-tags'); tagsEl.innerHTML = '';
+            npc.tags.forEach(t => { const s = document.createElement('span'); s.className = 'dtag'; s.style.background = t.c; s.style.borderColor = t.tc; s.style.color = t.tc; s.textContent = t.t; tagsEl.appendChild(s); });
+            document.getElementById('dialog').classList.add('open');
+            startPortrait(npc);
+            let txt = npc.body, idx = 0;
+            if (typeTimer) clearInterval(typeTimer);
+            typeTimer = setInterval(() => { bodyEl.textContent += txt[idx]; idx++; if (idx >= txt.length) { clearInterval(typeTimer); typeTimer = null; bodyEl.classList.add('done'); } }, 25);
+        }
+        function closeDialog() {
+            gState = 'playing';
+            document.getElementById('dialog').classList.remove('open');
+            stopPortrait();
+            if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+            SFX.click();
+        }
+
+        // ── ZONE HINT ──
+        function checkZoneHint() {
+            if (gState !== 'playing') return;
+            const hint = document.getElementById('hint-bar');
+            for (const npc of NPC_DATA) {
+                if (Math.hypot(npc.x - player.x, npc.y - player.y) < 60) {
+                    if (player.unlocked.has(npc.id)) hint.textContent = 'Nhấn ENTER — ' + npc.label;
+                    else if (score >= npc.cost) hint.textContent = 'Nhấn ENTER để mở khóa — ' + npc.label + ' (' + npc.cost + ' pts)';
+                    else hint.textContent = 'Cần ' + (npc.cost - score) + ' điểm nữa — ' + npc.label;
+                    hint.classList.add('show'); return;
+                }
+            }
+            hint.classList.remove('show');
+        }
+
+        // ── TOAST ──
+        function toast(msg) {
+            const el = document.getElementById('toast'); el.innerHTML = msg; el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.classList.remove('show'); toastTimer = null; }, 2800);
+        }
+
+        // ── ENEMIES ──
+        function spawnEnemy() {
+            if (enemies.length >= MAX_E) return;
+            const t = EKEYS[Math.floor(Math.random() * EKEYS.length)];
+            let x, y;
+            do { x = 50 + Math.random() * (MAP_W - 100); y = 50 + Math.random() * (MAP_H - 100); }
+            while (Math.hypot(x - player.x, y - player.y) < 180);
+            enemies.push({ type: t, x, y, hp: ETYPES[t].hp, hf: 0, td: ETYPES[t], moving: false, wdx: x, wdy: y, wTimer: 20 });
+        }
+        function updateEnemies() {
+            enemies.forEach(e => {
+                if (e.hf > 0) e.hf--;
+                const dx = player.x - e.x, dy = player.y - e.y, dist = Math.hypot(dx, dy);
+                let mx = 0, my = 0;
+                if (dist < e.td.detect && player.hp > 0) { mx = (dx / dist) * e.td.spd; my = (dy / dist) * e.td.spd; }
+                else {
+                    e.wTimer--;
+                    if (e.wTimer <= 0 || Math.hypot(e.wdx - e.x, e.wdy - e.y) < 12) { e.wdx = 60 + Math.random() * (MAP_W - 120); e.wdy = 60 + Math.random() * (MAP_H - 120); e.wTimer = 100 + Math.random() * 160; }
+                    const wd = Math.hypot(e.wdx - e.x, e.wdy - e.y);
+                    if (wd > 1) { mx = (e.wdx - e.x) / wd * e.td.spd * .45; my = (e.wdy - e.y) / wd * e.td.spd * .45; }
+                }
+                e.moving = (Math.abs(mx) + Math.abs(my)) > .08;
+                e.x = Math.max(40, Math.min(MAP_W - 40, e.x + mx)); e.y = Math.max(40, Math.min(MAP_H - 40, e.y + my));
+                resolveObstacles(e, e.td.size + 3);
+                if (player.invincible <= 0 && player.hp > 0 && Math.hypot(dx, dy) < 24) {
+                    player.hp--; player.invincible = 90; SFX.hurt();
+                    if (player.hp <= 0) setTimeout(() => SFX.gameover(), 100);
+                    spawnParticles(player.x, player.y, '#ff4444', 6); spawnFloat(player.x, player.y - 30, 'OUCH!', '#ff4444');
+                }
+            });
+        }
+
+        // ── OBSTACLE COLLISION RESOLUTION ──
+        function resolveObstacles(entity, radius) {
+            for (const obs of OBSTACLES) {
+                const dx = entity.x - obs.x, dy = entity.y - obs.y;
+                const dist = Math.hypot(dx, dy);
+                const minDist = radius + obs.r;
+                if (dist < minDist && dist > 0.01) {
+                    const push = (minDist - dist) / dist;
+                    entity.x += dx * push;
+                    entity.y += dy * push;
+                }
+            }
+        }
+
+        // ── PLAYER UPDATE ──
+        function updatePlayer() {
+            if (player.hp <= 0 || gState === 'dialog') return;
+            const spd = player.spd; let mx = 0, my = 0;
+            if (keys.ArrowUp || keys.w || keys.W) my -= spd;
+            if (keys.ArrowDown || keys.s || keys.S) my += spd;
+            if (keys.ArrowLeft || keys.a || keys.A) mx -= spd;
+            if (keys.ArrowRight || keys.d || keys.D) mx += spd;
+            if (mx !== 0 && my !== 0) { mx *= .7071; my *= .7071; }
+            player.x = Math.max(25, Math.min(MAP_W - 25, player.x + mx));
+            player.y = Math.max(25, Math.min(MAP_H - 25, player.y + my));
+            resolveObstacles(player, player.size + 4);
+            if (player.invincible > 0) player.invincible--;
+            if (player.atkCool > 0) player.atkCool--;
+            if (player.atkTimer > 0) { player.atkTimer--; if (player.atkTimer === 0) player.atkCool = 18; }
+        }
+        function triggerAttack() {
+            if (player.atkTimer > 0 || player.atkCool > 0 || player.hp <= 0 || gState !== 'playing') return;
+            player.atkTimer = 14; SFX.attack(); spawnParticles(player.x, player.y, '#ffffcc', 4);
+            let gotKill = false;
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                if (Math.hypot(e.x - player.x, e.y - player.y) <= player.atkRadius) {
+                    e.hp--; e.hf = 18; spawnParticles(e.x, e.y, '#ffaa44', 7);
+                    if (e.hp <= 0) {
+                        score += e.td.pts; gotKill = true;
+                        spawnFloat(e.x, e.y - 12, `+${e.td.pts} PTS`, '#ffe87e');
+                        spawnParticles(e.x, e.y, e.td.col, 15); enemies.splice(i, 1);
+                    } else { SFX.hit(); spawnFloat(e.x, e.y - 12, 'HIT!', '#ffffff'); }
+                }
+            }
+            if (gotKill) { SFX.kill(); SFX.score(); }
+        }
+        function checkInteraction() {
+            if (gState === 'dialog' || player.hp <= 0 || interactCD > 0) return;
+            for (const npc of NPC_DATA) {
+                if (Math.hypot(npc.x - player.x, npc.y - player.y) < 60) {
+                    interactCD = 40;
+                    if (player.unlocked.has(npc.id)) { SFX.dialog(); openDialog(npc); return; }
+                    if (score >= npc.cost) {
+                        if (npc.cost > 0) { score -= npc.cost; spawnParticles(npc.x, npc.y, '#ffe87e', 16); }
+                        player.unlocked.add(npc.id); SFX.unlock(); openDialog(npc);
+                    } else { SFX.denied(); toast('⚔️ Cần thêm <span style="color:#ffe87e">' + (npc.cost - score) + ' điểm</span> nữa!<br>Hãy đánh thêm quái vật!'); }
+                    return;
+                }
+            }
+        }
+
+        // ── INPUT ──
+        const keys = {};
+        document.addEventListener('keydown', e => {
+            if (keys[e.key]) return; keys[e.key] = true;
+            if (e.key === ' ' || e.key === 'z' || e.key === 'Z') triggerAttack();
+            if (e.key === 'Enter') checkInteraction();
+            if (e.key === 'Escape' && gState === 'dialog') closeDialog();
+            if ((e.key === 'r' || e.key === 'R') && player.hp <= 0) {
+                player.hp = player.maxHp; score = 0; player.unlocked.clear();
+                player.x = MAP_W / 2; player.y = MAP_H / 2; enemies = []; particles = []; floatTexts = [];
+            }
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+        });
+        document.addEventListener('keyup', e => { keys[e.key] = false; });
+
+        // ── GAME LOOP ──
+        function gameLoop() {
+            tick++;
+            if (gState === 'playing') { updateCam(); updateEnemies(); updatePlayer(); updateFX(); checkZoneHint(); spawnTimer++; if (spawnTimer >= SPAWN_F) { spawnTimer = 0; spawnEnemy(); } }
+            else if (gState === 'dialog') { updateCam(); updateFX(); }
+            drawBG();
+            const draw = [];
+            draw.push({ y: player.y, type: 'player' });
+            NPC_DATA.forEach(n => draw.push({ y: n.y, type: 'npc', data: n }));
+            enemies.forEach(e => draw.push({ y: e.y, type: 'enemy', data: e }));
+            DECOS.forEach(d => { if (d.type !== 'grass' && d.type !== 'dirt') draw.push({ y: d.y, type: 'deco', data: d }); });
+            draw.sort((a, b) => a.y - b.y);
+            draw.forEach(obj => {
+                if (obj.type === 'deco') { const d = obj.data; if (d.type === 'oak') drawOak(d.x, d.y, d.s); else if (d.type === 'pine') drawPine(d.x, d.y, d.s, d.ph); else if (d.type === 'rock') drawRock(d.x, d.y, d.s); }
+                else if (obj.type === 'npc') drawNPC(obj.data);
+                else if (obj.type === 'enemy') drawEnemy(obj.data);
+                else if (obj.type === 'player') drawPlayer();
+            });
+            drawFX(); drawHUD();
+            if (interactCD > 0) interactCD--;
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ── MENU HERO PREVIEW ──
+        let heroCv = document.getElementById('hero-cv'), heroCtx = heroCv.getContext('2d'), heroT = 0, heroRaf = null;
+        function animateHero() {
+            heroT++; heroCtx.clearRect(0, 0, heroCv.width, heroCv.height);
+            const C = CHAR, px = heroCv.width / 2, py = heroCv.height * .82, s = 12;
+            const lp = Math.floor(heroT / 14) % 2 === 0, bob = Math.sin(heroT * .06) * 1.5;
+            const lL = lp ? 1.8 : -1.8, lR = lp ? -1.8 : 1.8, aL = lp ? -1.2 : 1.2, aR = lp ? 1.2 : -1.2;
+            heroCtx.fillStyle = 'rgba(0,0,0,.24)'; heroCtx.beginPath(); heroCtx.ellipse(px, py + 2, s * .88, s * .27, 0, 0, Math.PI * 2); heroCtx.fill();
+            heroCtx.fillStyle = C.pants; heroCtx.fillRect(px - s * .45, py - s * .3 + lL, s * .38, s * .85); heroCtx.fillRect(px + s * .07, py - s * .3 + lR, s * .38, s * .85);
+            heroCtx.fillStyle = C.shirt; heroCtx.fillRect(px - s * .56, py - s * 1.15 + bob, s * 1.12, s * .9); heroCtx.fillRect(px - s * .92, py - s + aL + bob, s * .36, s * .58); heroCtx.fillRect(px + s * .56, py - s + aR + bob, s * .36, s * .58);
+            heroCtx.fillStyle = C.skin; heroCtx.fillRect(px - s * .44, py - s * 1.7 + bob, s * .88, s * .58);
+            heroCtx.fillStyle = C.hair; heroCtx.fillRect(px - s * .5, py - s * 2.05 + bob, s * 1.0, s * .4);
+            const lg = .7 + Math.abs(Math.sin(heroT * .08)) * .3;
+            heroCtx.fillStyle = `rgba(255,232,100,${lg * .5})`; heroCtx.fillRect(px - s * .2, py - s * 2.95 + bob, s * .4, s * .4);
+            heroCtx.fillStyle = C.lamp; heroCtx.fillRect(px - s * .12, py - s * 2.82 + bob, s * .24, s * .24);
+            heroRaf = requestAnimationFrame(animateHero);
+        }
+
+        // ── MENU BACKGROUND STARS ──
+        const menuBgCv = document.getElementById('menu-bg'), menuBgCtx = menuBgCv.getContext('2d');
+        const STARS = [];
+        function buildStars() {
+            STARS.length = 0;
+            for (let i = 0; i < 140; i++) STARS.push({ x: Math.random() * menuBgCv.width, y: Math.random() * menuBgCv.height, r: Math.random() * 1.4 + .2, spd: Math.random() * .28 + .07, twink: Math.random() * Math.PI * 2 });
+        }
+        let menuBgRaf = null;
+        function runMenuBG() {
+            menuBgCtx.fillStyle = 'rgba(4,10,4,0.16)'; menuBgCtx.fillRect(0, 0, menuBgCv.width, menuBgCv.height);
+            STARS.forEach(s => { s.twink += .028; s.y += s.spd; if (s.y > menuBgCv.height) { s.y = 0; s.x = Math.random() * menuBgCv.width; } const a = .3 + Math.sin(s.twink) * .3; menuBgCtx.fillStyle = `rgba(126,198,126,${a})`; menuBgCtx.beginPath(); menuBgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); menuBgCtx.fill(); });
+            menuBgRaf = requestAnimationFrame(runMenuBG);
+        }
+
+        // ── SCREEN SWITCHING ──
+        function showScreen(id) {
+            ['s-loading', 's-menu', 's-htp'].forEach(s => {
+                const el = document.getElementById(s);
+                el.style.display = s === id ? 'flex' : 'none';
+            });
+        }
+        function showHTP() { resumeAC(); SFX.click(); document.getElementById('s-htp').style.display = 'flex'; }
+        function hideHTP() { SFX.click(); document.getElementById('s-htp').style.display = 'none'; }
+
+        function startGame() {
+            resumeAC(); SFX.click();
+            // Stop menu animations
+            cancelAnimationFrame(menuBgRaf); cancelAnimationFrame(heroRaf);
+            // Hide menu, show loading
+            document.getElementById('s-menu').style.display = 'none';
+            const loadEl = document.getElementById('s-loading'); loadEl.style.display = 'flex';
+            const bar = document.getElementById('l-bar'), tip = document.getElementById('l-tip');
+            bar.style.width = '0%';
+            const TIPS = ['Đang tạo bản đồ thế giới...', 'Triệu hồi quái vật...', 'Đặt NPC vào vị trí...', 'Build cây cối & mặt đất...', 'Bắt đầu phiêu lưu!'];
+            let p = 0;
+            const iv = setInterval(() => {
+                p += Math.random() * 15 + 5; if (p > 100) p = 100;
+                bar.style.width = p + '%';
+                tip.textContent = TIPS[Math.min(TIPS.length - 1, Math.floor(p / 100 * TIPS.length))];
+                if (p >= 100) {
+                    clearInterval(iv);
+                    setTimeout(() => {
+                        loadEl.style.display = 'none';
+                        // Show canvas, start game
+                        cv.style.display = 'block';
+                        document.getElementById('dialog').style.display = 'flex';
+                        for (let i = 0; i < 7; i++) spawnEnemy();
+                        requestAnimationFrame(gameLoop);
+                    }, 400);
+                }
+            }, 80);
+        }
+
+        // ── INIT ──
+        resizeCV();
+        buildDecos();
+
+        // Hide canvas until game starts
+        cv.style.display = 'none';
+        document.getElementById('dialog').style.display = 'none';
+
+        // Init menu bg canvas size
+        menuBgCv.width = window.innerWidth; menuBgCv.height = window.innerHeight;
+        menuBgCtx.fillStyle = '#060e06'; menuBgCtx.fillRect(0, 0, menuBgCv.width, menuBgCv.height);
+        buildStars(); runMenuBG(); animateHero();
+
+        // Show menu by default
+        showScreen('s-menu');
+
+        window.addEventListener('resize', () => {
+            resizeCV();
+            menuBgCv.width = window.innerWidth; menuBgCv.height = window.innerHeight;
+            buildStars();
+        });
+    </script>
+</body>
+
+</html>
